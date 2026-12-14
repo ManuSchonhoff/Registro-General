@@ -224,7 +224,7 @@ class Modelo:
 
             s = {
                 "id": sid, "hoja": h["hoja"], "origen": h["origen"], "ini": h["inicio"].isoformat(),
-                "fin": h["fin"].isoformat(), "txt": rango_txt(h["inicio"], h["fin"]) + (" (2 sem.)" if h["dias"] == 14 else ""),
+                "fin": h["fin"].isoformat(), "txt": rango_txt(h["inicio"], h["fin"]) + (f" ({round(h['dias'] / 7)} sem.)" if h["dias"] > 7 else ""),
                 "dias": h["dias"], "mes": jueves(h["inicio"], h["dias"]).strftime("%Y-%m"),
                 "cot": cot, "eur": h["eur_usd"], "neto": r2(neto), "bruto": r2(bruto), "egr_planilla": r2(egr_planilla),
                 "neto_guardado": r2(b["Neto"].get("guardado")), "var": r2(var), "ret": r2(ret), "ret_det": ret_det,
@@ -292,8 +292,9 @@ class Modelo:
             s["tipica"] = r2(statistics.median(previas)) if len(previas) >= 3 else None
             s["tipica_n"] = len(previas)
             m = []
-            if s["dias"] == 14:
-                m.append({"k": "doble", "t": f"La hoja abarca dos semanas ({s['txt']}). Para comparar se cuenta como dos semanas de USD {fmt_usd(s['por_semana'] or 0)}."})
+            if s["dias"] > 7:
+                n_sem = round(s["dias"] / 7)
+                m.append({"k": "doble", "t": f"La hoja abarca {n_sem} semanas ({s['txt']}). Para comparar se cuenta como {n_sem} semanas de USD {fmt_usd(s['por_semana'] or 0)}."})
             if s["ret"] and s["ret"] > 0.005:
                 det = "; ".join(f"{fmt_usd(r['monto'])} {r['detalle'].lower()}" + ("" if r["confirmado"] else " (a confirmar)") for r in s["ret_det"])
                 m.append({"k": "ret", "t": f"Retiros de socios por USD {fmt_usd(s['ret'])}: {det}. No es una pérdida: se suman de vuelta a la ganancia."})
@@ -309,7 +310,7 @@ class Modelo:
             if i > 0 and cots[i] is not None and cots[i] == cots[i - 1]:
                 dud.append(f"cotización igual a la de la semana anterior ($ {cots[i]:,.0f})".replace(",", "."))
             if s.get("gan_planilla_error"):
-                arreglar.append(f"la celda de ganancia de la planilla da error ({s['gan_planilla_error']}); el tablero la calcula con el patrimonio de las dos semanas, así que el número está bien")
+                arreglar.append(f"la celda de ganancia de la planilla da error ({s['gan_planilla_error']}); el tablero la calcula con el patrimonio de esta hoja y el de la anterior, así que el número está bien")
             if len(getattr(self, "archivos_por_hoja", {}).get(s["hoja"], [])) > 1:
                 arreglar.append(f"la hoja llegó en {len(self.archivos_por_hoja[s['hoja']])} archivos y se usó el más nuevo")
             if any(c["heredado"] for c in s["cajas"]):

@@ -306,7 +306,7 @@ planilla: hoja X, patrimonio en B16; la celda de ganancia dice Y / da error".
 |---|---|---|
 | ◆ Ajuste a mano | Cambió un valor fijo del bloque (USDT General, Deuda) | `aj(t) ≠ 0` |
 | ? A revisar | Salto sin explicar | `config.value.semanas_a_revisar`, o ganancia por semana a más de 2,5 desvíos robustos de la mediana (MAD × 1,4826) |
-| ⧉ Dos semanas | La hoja abarca 14 días | `d(t) = 14` |
+| ⧉ Varias semanas | La hoja abarca más de una semana (2, 3…) | `d(t) > 7`; se rotula "(N sem.)" y todo lo "por semana" divide por N |
 | ▼ Retiro de socios | Hubo retiros | `ret(t) > 0` |
 | ⚠ Dato dudoso | Solo lo que **puede cambiar los números**: cotización igual a la de la hoja anterior, valores que no entran en la fórmula (sin garantías, REALES ni LIBRAS, que tienen su chequeo global), una caja en euros que cambia de criterio (1 a 1 ↔ × euro), cambio de la cotización del euro (revalúa los euros de la semana anterior), nota "NO CONTAR"/"REVISAR" en el bloque | Chequeos automáticos |
 | • Gastos grandes | Semana de costos fijos | columnas GASTOS + FIJOS de la semana ≥ `config.value.umbral_gastos_grandes` (5.000) |
@@ -336,7 +336,7 @@ base (el código los completa con los números):
   En la planilla: "Ganancia Bruta" (sin los dividendos).
 - **Ajustes a mano.** Cambios en los valores fijos del bloque (USDT General y Deuda). Ejemplo: +15.855 de USDT General
   ganados de mayo a septiembre y cargados el 18/10.
-- **Semana típica.** La mediana de la ganancia por semana de las 8 hojas anteriores (la hoja de dos semanas cuenta una
+- **Semana típica.** La mediana de la ganancia por semana de las 8 hojas anteriores (una hoja de varias semanas cuenta una
   vez, con su promedio semanal; en el tablero se dice "las 8 semanas anteriores"): la mitad ganó más y la mitad menos.
   No la mueve una semana extraordinaria.
 - **Disponible.** Pesos, dólares billete, cripto y cuentas del exterior, con sus pendientes. Sin lo inmovilizado:
@@ -471,6 +471,11 @@ usuario de prueba respondió P1–P8 con "sí". Se corrigieron dos textos: la ay
 dólar" donde es "menos" (el número estaba bien) y el rótulo de inicio del patrimonio que se pisaba con la leyenda del
 mayor salto en algunos períodos. También: "Operación antes del efecto del dólar", el aviso de semanas a revisar dice que
 de ellas depende parte de los dividendos, y el texto de USDT General ya no nombra archivos.
+
+**Hojas de varias semanas.** Una hoja puede abarcar 2, 3 o más semanas (cuando el cierre se hizo junto): se trata como
+una sola hoja, con su ganancia total, "(N sem.)" en el nombre, la marca ⧉ y todo lo "por semana" dividido por N. Va
+entera al mes del jueves de su última semana (no se reparte entre meses: la planilla no tiene la ganancia de cada
+semana por separado).
 
 **Preguntas para el dueño** (cambiarían números del tablero): qué es la columna `AH` y los +37.500 del 05–11/10; fecha
 de cada liquidación de USDT General y si se cobraron a alguna caja; qué explica +42.940 (24–30/08) y el pendiente de

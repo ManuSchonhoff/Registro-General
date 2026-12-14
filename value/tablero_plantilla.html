@@ -357,7 +357,7 @@ function controlTxt(s) {
   return ["", "!", "a medias: " + partes.join("; ") + " (ver abajo)." + arreglar];
 }
 const ICO = { aj: "◆", rev: "?", doble: "⧉", ret: "▼", dudoso: "⚠", gastos: "•" };
-const NOM_MARCA = { aj: "Ajuste a mano", rev: "A revisar", doble: "Dos semanas", ret: "Retiro de socios", dudoso: "Dato dudoso", gastos: "Costos fijos" };
+const NOM_MARCA = { aj: "Ajuste a mano", rev: "A revisar", doble: "Varias semanas", ret: "Retiro de socios", dudoso: "Dato dudoso", gastos: "Costos fijos" };
 
 // ------------------------------------------------------------------------------------------------ estado
 const ST = {
@@ -391,6 +391,8 @@ const antes = s => s.antes;
 const valGan = s => ST.base === "antes" ? antes(s) : gan(s);
 const porSem = (v, s) => ok(v) ? v / (s.dias / 7) : null;
 const tieneMarca = (s, k) => s.marcas.some(m => m.k === k);
+const sinSem = txt => txt.replace(/ \(\d+ sem\.\)$/, "");
+const nSem = s => Math.round(s.dias / 7);
 
 // ------------------------------------------------------------------------------------------------ ayuda
 function ayuda(que, como, deDonde) {
@@ -488,7 +490,7 @@ function grafPatrimonio(el, Wd) {
   if (salto) {
     // el rótulo va arriba a la izquierda (zona libre: la línea empieza abajo) y un anillo marca la semana
     svg.append(sv("circle", { cx: px(salto), cy: y(salto.neto), r: 6, fill: "none", stroke: "var(--ink-2)", "stroke-width": 1.5 }));
-    svg.append(sv("text", { x: mL + 8, y: mT + 12, class: "rot halo" }, `◯ mayor salto: ${fS(salto.var / 1000, 1)}${NB}k (${salto.txt.replace(" (2 sem.)", "")})`));
+    svg.append(sv("text", { x: mL + 8, y: mT + 12, class: "rot halo" }, `◯ mayor salto: ${fS(salto.var / 1000, 1)}${NB}k (${salto.txt.replace(/ \(\d+ sem\.\)$/, "")})`));
   }
   const guia = sv("line", { y1: mT, y2: H - mB, stroke: "var(--ink-3)", "stroke-width": 1, visibility: "hidden" });
   const punto = sv("circle", { r: 5, fill: "var(--dato-foco)", stroke: "var(--surface)", "stroke-width": 2 });
@@ -593,7 +595,7 @@ function grafGanancia(el, Wd) {
     const tip = dd.map(x => { const t = tipicaDe(IDX[x.s.id], s => ST.base === "antes" ? antes(s) : gan(s)); return t ? t.v : null; });
     dd.forEach(x => {
       const s = x.s, x0 = et.ini(s), x1 = et.fin(s), slot = x1 - x0;
-      const bw = Math.min(s.dias === 14 ? 40 : 22, slot * 0.72), bx = (x0 + x1) / 2 - bw / 2;
+      const bw = Math.min(s.dias > 7 ? 18 * nSem(s) : 22, slot * 0.72), bx = (x0 + x1) / 2 - bw / 2;
       const esFoco = IDX[s.id] === ST.foco;
       const fill = x.gris ? "var(--hair)" : esFoco ? "var(--dato-foco)" : "var(--dato)";
       const g = sv("g", {});
@@ -621,7 +623,7 @@ function grafGanancia(el, Wd) {
       const s = x.s;
       const marcas = s.marcas.filter(m => ["rev", "aj", "ret", "doble"].includes(m.k)).map(m => h("span", { class: "tag" + (m.k === "rev" ? " w" : "") }, ICO[m.k] + " " + NOM_MARCA[m.k]));
       poner(lec, h("span", { class: "k" }, s.txt), h("b", {}, fU(x.total)),
-        s.dias === 14 ? h("span", {}, `por semana (total ${fU(x.total * 2)})`) : null,
+        s.dias > 7 ? h("span", {}, `por semana (total de las ${nSem(s)} semanas: ${fU(x.total * s.dias / 7)})`) : null,
         h("span", {}, (ST.base === "antes" ? "después de gastos " + fU(porSem(gan(s), s)) : "total pagado " + fU(s.gas))), marcas,
         h("button", { type: "button", onclick: () => abrirSemana(IDX[s.id]) }, "Ver semana"), h("span", { class: "k" }, "· tocá una barra para abrir esa semana"));
     };
@@ -783,9 +785,9 @@ function veredicto() {
   const nRev = u.length - limpio(u).length;
   const verbo = v => v < 0 ? "perdimos" : "ganamos";
   const malo = vU < 0 || (ok(vA) && vA > 0 && vU < vA / 2);
-  const revTxt = limpio(u).length < u.length ? u.filter(s => tieneMarca(s, "rev")).map(s => s.txt.replace(" (2 sem.)", "")).join(" y ") : "";
+  const revTxt = limpio(u).length < u.length ? u.filter(s => tieneMarca(s, "rev")).map(s => s.txt.replace(/ \(\d+ sem\.\)$/, "")).join(" y ") : "";
   return h("div", { class: "aviso" + (malo ? "" : " info") }, h("span", { class: "ic", "aria-hidden": "true" }, ok(vA) ? (vU < vA ? "↓" : "↑") : "→"),
-    h("span", {}, h("b", {}, `Cómo venimos${ST.aj ? " (con ajustes a mano)" : ""}: ${fSU(vU)} por semana`), ` en las últimas ${plural(semDe(u), "semana", "semanas")} (${u[0].txt.replace(" (2 sem.)", "")} a ${u[u.length - 1].txt})`,
+    h("span", {}, h("b", {}, `Cómo venimos${ST.aj ? " (con ajustes a mano)" : ""}: ${fSU(vU)} por semana`), ` en las últimas ${plural(semDe(u), "semana", "semanas")} (${u[0].txt.replace(/ \(\d+ sem\.\)$/, "")} a ${u[u.length - 1].txt})`,
       nRev ? `, sin ${revTxt} (a revisar)` : "", ok(vA) ? `. Antes venía en ${fSU(vA)} por semana.` : ".",
       nRev ? h("small", { class: "nota", style: "display:block" }, `Contando ${revTxt}: ${fSU(vTodas)} por semana.`) : null));
 }
@@ -816,7 +818,7 @@ function resumen() {
       "Patrimonio − patrimonio de la semana anterior + retiros" + (ST.aj ? "." : " − ajustes a mano."),
       "Calculadora Semanal (renglón «Ganancia Neta») y los retiros de socios registrados."),
       h("div", { class: "v num" }, ok(g) ? fU(g) : "—"),
-      s.dias === 14 && ok(g) ? h("div", { class: "l" }, `Dos semanas: ${fU(g / 2)} por semana.`) : null,
+      s.dias > 7 && ok(g) ? h("div", { class: "l" }, `Son ${nSem(s)} semanas: ${fU(g / (s.dias / 7))} por semana.`) : null,
       comparaTipica(s), cuentaSemana(s)),
     h("div", { class: "card" }, h("h3", {}, "Ganancia de " + ML[Number(s.mes.slice(5)) - 1] + " ", etiqAj()), ayuda(
       "La suma de la ganancia de las semanas del mes" + (ST.aj ? ", con los ajustes a mano." : ", sin los ajustes a mano."),
@@ -834,7 +836,7 @@ function resumen() {
   const max = 6;
   const irA = a => a.semana ? () => abrirSemana(IDX[a.semana]) : a.ancla === "revisar" ? () => { const d = document.getElementById("det-revisar"); if (d) { d.open = true; d.scrollIntoView({ behavior: sinMov() ? "auto" : "smooth" }); } } : a.ancla ? () => irSeccion(a.ancla) : null;
   const itemAviso = a => a.semanas ? h("div", { class: "aviso", role: "listitem" }, h("span", { class: "ic", "aria-hidden": "true" }, ICO[a.k] || "!"),
-      h("span", {}, a.t, " ", h("span", { class: "chips" }, a.semanas.map(id => h("button", { type: "button", class: "chip-s", onclick: () => abrirSemana(IDX[id]) }, "Ver " + W[IDX[id]].txt.replace(" (2 sem.)", ""))))))
+      h("span", {}, a.t, " ", h("span", { class: "chips" }, a.semanas.map(id => h("button", { type: "button", class: "chip-s", onclick: () => abrirSemana(IDX[id]) }, "Ver " + W[IDX[id]].txt.replace(/ \(\d+ sem\.\)$/, ""))))))
     : h(irA(a) ? "button" : "div", Object.assign({ class: "aviso" + (a.k === "aj" ? " info" : ""), role: "listitem" }, irA(a) ? { type: "button", onclick: irA(a) } : {}),
       h("span", { class: "ic", "aria-hidden": "true" }, ICO[a.k] || "!"), h("span", {}, a.t), irA(a) ? h("span", { class: "ir" }, "Ver") : null);
   const avisos = h("div", { class: "avisos", role: "list", "aria-label": "Para tener en cuenta" }, D.avisos.slice(0, max).map(itemAviso));
@@ -853,7 +855,7 @@ function resumen() {
 function leyendaMarcas(todas) {
   const ks = todas ? ["rev", "dudoso", "aj", "ret", "doble", "gastos"] : ["rev", "aj"];
   return h("div", { class: "ley" }, ks.map(k => h("span", {}, h("b", { style: k === "rev" || k === "dudoso" ? "color:var(--warn)" : "color:var(--ink-3)" }, ICO[k]), NOM_MARCA[k])),
-    todas ? null : h("span", { class: "nota" }, "Retiros (▼), dos semanas (⧉) y datos dudosos (⚠) están en la tabla de semanas."));
+    todas ? null : h("span", { class: "nota" }, "Retiros (▼), hojas de varias semanas (⧉) y datos dudosos (⚠) están en la tabla de semanas."));
 }
 function seccionGanancia() {
   const ss = RANGO().filter(s => ok(s.gan));
@@ -878,7 +880,7 @@ function seccionGanancia() {
   return seccion("ganancia", "Ganancia", null, ctl, resumenTxt,
     h("div", { class: "card" }, h("h3", {}, medida + (ST.vista === "mes" ? " por mes" : " por semana")),
       ayuda(ST.base === "antes" ? "Lo que dejó la operación antes de pagar gastos, comisiones, intereses a inversores e inversión." : "Lo que creció el patrimonio, más los retiros de los socios" + (ST.aj ? ", con los ajustes a mano." : ", sin los ajustes a mano."),
-        (ST.vista === "mes" ? "Suma de las semanas de cada mes (mes del jueves). Los meses sin terminar se dibujan solo con el contorno. «?» marca los meses con semanas a revisar." : "La hoja de dos semanas se dibuja con el doble de ancho y su alto es el promedio por semana. La línea escalonada es la semana típica: la mediana de las 8 semanas anteriores a cada barra.") + (ST.aj && ST.base !== "antes" ? " La parte clara de cada barra es el ajuste a mano." : ""),
+        (ST.vista === "mes" ? "Suma de las semanas de cada mes (mes del jueves). Los meses sin terminar se dibujan solo con el contorno. «?» marca los meses con semanas a revisar." : "Una hoja de varias semanas se dibuja más ancha y su alto es el promedio por semana. La línea escalonada es la semana típica: la mediana de las 8 semanas anteriores a cada barra.") + (ST.aj && ST.base !== "antes" ? " La parte clara de cada barra es el ajuste a mano." : ""),
         "Calculadora Semanal y retiros de socios registrados."),
       lienzo(grafGanancia), ST.vista === "sem" ? leyendaMarcas() : null, tabla, nota),
     h("div", { class: "grid g2" }, comoVenimos(), rendimiento()));
@@ -930,7 +932,7 @@ function puente() {
   const paso = (n, d, cls) => { filas.push({ n, a: acc, b: acc + d, v: fS(d), cls: cls || (d >= 0 ? "pos" : "") }); acc += d; };
   paso("Operación antes del efecto del dólar", ganN - dolar);
   if (Math.abs(dolar) > 0.5) paso("Efecto del dólar (estimado)", dolar);
-  if (rev.length) paso("Semanas a revisar (" + rev.map(s => s.txt.replace(" (2 sem.)", "")).join(" y ") + ")", ganRev, "aj");
+  if (rev.length) paso("Semanas a revisar (" + rev.map(s => s.txt.replace(/ \(\d+ sem\.\)$/, "")).join(" y ") + ")", ganRev, "aj");
   const ajPor = {};
   for (const s of ss) for (const a of s.aj_det) ajPor[a.grupo] = (ajPor[a.grupo] || 0) + a.monto;
   const ajTxt = Object.entries(ajPor).filter(([, v]) => Math.abs(v) > 0.5).map(([g, v]) => `${g === "usdt_general" ? "USDT General" : g === "deuda" ? "deuda" : g} ${fS(v)}`).join(", ");
@@ -1128,7 +1130,7 @@ function seccionSocios() {
         "Capital al día = capital de la Tenencia + % del socio × ganancia con ajustes desde el mes siguiente a la Tenencia.", "Hoja Tenencia del Value CG y Calculadora Semanal."),
       h("div", { class: "l" }, `Capital estimado al ${dm(ult.fin)}: el de la hoja Tenencia al ${tenAl ? dm(tenAl) : "—"} más lo que ganó cada uno después. Participación: ` + S.lista.map(so => `${so.nombre} ${miles(so.pct, 2)}%`).join(" · ") + "."),
       h("div", { class: "fichas" }, S.lista.map(so => h("div", { class: "ficha" }, h("span", {}, so.nombre), h("b", {}, fN(so.capital + ganDesdeTen * so.pct / 100)),
-          h("small", {}, `${fN(so.capital)} al ${tenAl ? dm(tenAl) : "—"} ${fS(ganDesdeTen * so.pct / 100)} ganado desde ${desdeTen.length ? desdeTen[0].txt.replace(" (2 sem.)", "") : "—"}`))),
+          h("small", {}, `${fN(so.capital)} al ${tenAl ? dm(tenAl) : "—"} ${fS(ganDesdeTen * so.pct / 100)} ganado desde ${desdeTen.length ? desdeTen[0].txt.replace(/ \(\d+ sem\.\)$/, "") : "—"}`))),
         h("div", { class: "ficha tot" }, h("span", {}, "Total"), h("b", {}, fN(capEst)), h("small", {}, `${fN(capTen)} al ${tenAl ? dm(tenAl) : "—"} (suma de los socios) ${fS(ganDesdeTen * S.suma_pct / 100)} ganado`))),
       h("p", { class: "nota" }, `Lo ganado es la parte de cada socio de la ganancia de la sociedad desde la Tenencia (${fU(ganDesdeTen)}, con ajustes y con las semanas a revisar; como los % suman ${miles(S.suma_pct, 2)}%, las partes suman ${fN(ganDesdeTen * S.suma_pct / 100)}). Queda en el capital: lo que se cobra es lo de «Para repartir». El capital estimado no descuenta dividendos pagados después de la Tenencia. Aportes: ${S.lista.map(so => `${so.nombre} ${fN(so.aporte)}`).join(" · ")}.`),
       h("details", { class: "vt" }, h("summary", {}, "¿Por qué el capital estimado no da igual al patrimonio?"),
@@ -1149,7 +1151,7 @@ function seccionSemanas() {
   const ordenar = k => { ST.orden = ST.orden && ST.orden.k === k ? { k, asc: !ST.orden.asc } : { k, asc: false }; render(true); };
   const fila = s => {
     const celdas = [
-      [h("span", { class: "nw" }, s.txt.replace(" (2 sem.)", "")), s.dias === 14 ? " (2 sem.)" : "", s.marcas.length ? [" ", h("span", { class: "marcas" }, s.marcas.map(m => h("span", { class: m.k === "rev" || m.k === "dudoso" ? "w" : "", title: NOM_MARCA[m.k] }, ICO[m.k])))] : null],
+      [h("span", { class: "nw" }, sinSem(s.txt)), s.dias > 7 ? ` (${nSem(s)} sem.)` : "", s.marcas.length ? [" ", h("span", { class: "marcas" }, s.marcas.map(m => h("span", { class: m.k === "rev" || m.k === "dudoso" ? "w" : "", title: NOM_MARCA[m.k] }, ICO[m.k])))] : null],
       fN(s.neto), fN(gan(s)), fN(antes(s)), fN(s.gas), s.ret ? fN(s.ret) : "", s.aj ? fS(s.aj) : "", ok(s.cot) ? miles(s.cot) : "",
     ];
     const abrir = () => abrirSemana(IDX[s.id]);
@@ -1184,10 +1186,10 @@ const GLOSARIO = [
   ["Cotización", "Pesos por dólar que se usaron para pasar los pesos a USD esa semana. Se escribe a mano.", "celda «Cotización» de cada hoja"],
   ["Inversión (gasto)", "Columna de pagos de la planilla que el tablero cuenta como gasto. Falta saber qué se paga ahí para clasificarlo bien. No es lo mismo que Proyectos.", "Columna INVERSION"],
   ["Garantías", "Bienes tomados en garantía (Millamapu, Charcas, Promar…). Entran con +X y −X: no suman al patrimonio.", "Columnas MILLAMAPU, CHARCAS, PROMAR, JEEP, GOL TREND"],
-  ["Semana típica", "La del medio de las 8 semanas anteriores (la mediana): la mitad ganó más y la mitad menos. Una semana extraordinaria no la mueve. La hoja de dos semanas cuenta una vez, con su promedio por semana. Es la línea escalonada del gráfico de ganancia.", "—"],
+  ["Semana típica", "La del medio de las 8 semanas anteriores (la mediana): la mitad ganó más y la mitad menos. Una semana extraordinaria no la mueve. Una hoja de varias semanas cuenta una vez, con su promedio por semana. Es la línea escalonada del gráfico de ganancia.", "—"],
   ["Rendimiento por mes", "La ganancia de la operación de las semanas normales llevada a un mes (semanas × 12 ÷ 52), como % del patrimonio promedio o de lo disponible promedio del tramo.", "—"],
   ["Lo que pusieron los socios", "La suma de los aportes de la hoja Tenencia (USD 71.111). «N veces» compara el patrimonio de hoy con eso.", "Hoja Tenencia del Value CG"],
-  ["Dos semanas", "La hoja 10–23 ago abarca dos semanas: para comparar se divide por dos.", "1008 - 2308 (Dos Semanas)"],
+  ["Varias semanas", "Una hoja que abarca más de una semana (por ejemplo 10–23 ago): para comparar se divide por la cantidad de semanas, y va entera al mes del jueves de su última semana.", "1008 - 2308 (Dos Semanas)"],
   ["Lo operado", "Volumen de la semana según la Calculadora (pegado a mano desde mayo; antes, el promedio de Debe y Haber). Hay semanas copiadas: se muestra solo como referencia.", "Volumen Prom, Promedio"],
 ];
 function seccionCreo() {
@@ -1220,7 +1222,7 @@ function seccionCreo() {
         ["Patrimonio neto: el «Neto» de cada hoja de la Calculadora, recalculado caja por caja.",
           "Ganancia de la semana: patrimonio − patrimonio de la semana anterior + retiros de socios − ajustes a mano.",
           "Antes de gastos: la ganancia más los gastos, comisiones, intereses e inversión de la semana.",
-          "Por semana: la hoja de dos semanas se divide por dos.",
+          "Por semana: una hoja de varias semanas se divide por la cantidad de semanas.",
           "Mes: cada semana va al mes de su jueves. Un mes está completo cuando se cargó la semana de su último jueves.",
           "Grupos de cajas: por el nombre de cada caja en la planilla.",
           "Efecto del dólar: cuánto cambia en dólares lo que había en pesos la semana anterior por el cambio de cotización. Es una estimación.",
@@ -1271,14 +1273,14 @@ function abrirSemana(i, ir) {
     h("div", {}, h("span", {}, "Total pagado"), h("b", {}, fK(s.gas)))));
   if (ok(s.antes)) {
     const tA = tipicaDe(i, x => x.antes);
-    const xSem = s.dias === 14 ? " por semana" : "";
+    const xSem = s.dias > 7 ? " por semana" : "";
     const porque = [`La operación dejó ${fU(porSem(s.antes, s))}${xSem} antes de gastos` + (tA ? ` (lo típico antes de gastos: ${fU(tA.v)})` : ""),
       s.gas_det.gastos >= (D.config.umbral_gastos_grandes || 5000) ? `fue semana de costos fijos (se pagaron ${fU(porSem(s.gas, s))}${xSem})` : `se pagaron ${fU(porSem(s.gas, s))}${xSem}`];
     if (Math.abs(s.efecto || 0) >= 1000) porque.push(`el dólar movió ${fSU(s.efecto)} los pesos`);
     if (Math.abs(s.aj) > 0.5) porque.push(`se cargaron ${fSU(s.aj)} a mano`);
     c.append(h("p", { class: "l", style: "margin:0" }, h("b", {}, "Por qué: "), porque.join("; ") + "."));
   }
-  c.append(h("div", {}, h("h3", {}, "La cuenta de la semana"), cuentaSemana(s), s.dias === 14 && ok(s.gan) ? h("p", { class: "nota" }, `Son dos semanas: ${fU(s.gan / 2)} por semana.`) : null));
+  c.append(h("div", {}, h("h3", {}, "La cuenta de la semana"), cuentaSemana(s), s.dias > 7 && ok(s.gan) ? h("p", { class: "nota" }, `Son ${nSem(s)} semanas: ${fU(s.gan / (s.dias / 7))} por semana.`) : null));
   if (s.marcas.length) c.append(h("div", {}, h("h3", {}, "Marcas"), h("div", { class: "avisos" }, s.marcas.map(m => h("div", { class: "aviso" + (m.k === "rev" || m.k === "dudoso" ? "" : " info") }, h("span", { class: "ic" }, ICO[m.k]), h("span", {}, h("b", {}, NOM_MARCA[m.k] + ". "), m.t))))));
   if (p) {
     const filas = [{ n: "Semana anterior", a: p.neto, b: p.neto, v: fN(p.neto), sinBarra: true }];
@@ -1375,7 +1377,7 @@ function abrirAyuda() {
   abrirCapa("Cómo leer este tablero", null, h("div", { style: "display:grid;gap:10px;font-size:14px" },
     h("p", { style: "margin:0" }, h("b", {}, "1. Patrimonio neto. "), "Lo que vale Cambio General, todo pasado a dólares. No es todo plata disponible: la mitad está en proyectos."),
     h("p", { style: "margin:0" }, h("b", {}, "2. Ganancia de la semana. "), "Cuánto creció el patrimonio, sumando los retiros de los socios. Por defecto no incluye los ajustes a mano (por ejemplo, la ganancia de USDT General de varios meses cargada de golpe). El botón «Con ajustes» los incluye."),
-    h("p", { style: "margin:0" }, h("b", {}, "3. Marcas. "), "◆ ajuste a mano · ? a revisar (salto sin explicar) · ▼ retiro de socios · ⧉ dos semanas · ⚠ dato dudoso · • costos fijos. Tocá una semana para ver su explicación."),
+    h("p", { style: "margin:0" }, h("b", {}, "3. Marcas. "), "◆ ajuste a mano · ? a revisar (salto sin explicar) · ▼ retiro de socios · ⧉ hoja de varias semanas · ⚠ dato dudoso · • costos fijos. Tocá una semana para ver su explicación."),
     h("p", { style: "margin:0" }, h("b", {}, "4. Período. "), "Arriba elegís qué semanas mirar (todo, últimos 3 meses, últimas 8 semanas o un rango). La semana foco (el botón con la fecha) define las tarjetas y la composición. El botón ≡ lleva a cada sección."),
     h("p", { style: "margin:0" }, h("b", {}, "5. ¿De dónde sale? "), "De la Calculadora Semanal, hoja por hoja. Los socios, de la hoja Tenencia del Value CG. Al final están los chequeos y el glosario.")));
 }
@@ -1391,7 +1393,7 @@ function filtros() {
     h("span", { class: "lbl" }, h("span", { class: "largo" }, "Ajustes a mano (USDT General y deuda)"), h("span", { class: "corto" }, "Ajustes a mano")),
     seg("s-aj", [[false, "Sin ajustes"], [true, "Con ajustes"]], ST.aj, v => { ST.aj = v; guardar("aj", v); render(true); }, "Ajustes a mano"));
   const s = W[ST.foco];
-  document.getElementById("b-foco").replaceChildren(h("small", {}, "Semana"), h("span", {}, s.txt.replace(" (2 sem.)", "")), h("span", { "aria-hidden": "true" }, "▾"));
+  document.getElementById("b-foco").replaceChildren(h("small", {}, "Semana"), h("span", {}, s.txt.replace(/ \(\d+ sem\.\)$/, "")), h("span", { "aria-hidden": "true" }, "▾"));
   document.getElementById("b-foco").classList.toggle("otra", ST.foco !== W.length - 1);
   return f;
 }
