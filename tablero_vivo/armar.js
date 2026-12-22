@@ -1,0 +1,12 @@
+/* Arma la página: node armar.js <registro.json> <calculo.json> <fuentes.json> <carpeta de salida>
+   registro.json y calculo.json salen de volcar.py; fuentes.json tiene los ids de las planillas y los intereses.
+   La salida tiene datos de clientes: va a salidas/ (no se versiona) y se publica como artifact privado. */
+const fs = require("fs"), path = require("path"); const [, , fr, fc, ff, out] = process.argv; const J = f => JSON.parse(fs.readFileSync(f, "utf8")); const aqui = f => fs.readFileSync(path.join(__dirname, f), "utf8");
+const M = require("./motor.js"), SM = require("./semana.js"), leer = require("./calculo.js"); const hojas = J(fr), F = J(ff), T = Object.fromEntries(hojas), tabs = M.pestanas(hojas.map(x => x[0]), F.registros[0].anio);
+const sems = tabs.map((t, i) => SM.deHoja(new M.Hoja(t.titulo, T[t.titulo], t.anio), i === tabs.length - 1)); const calc = {}; for (const [t, v] of J(fc)) { const x = leer(v); for (const k in x.cajas) if (!x.cajas[k]) delete x.cajas[k]; calc[t] = x; }
+const u = sems[sems.length - 1], E = SM.codificar(sems); const cab = { generado: F.generado, desde: u.ini, fuentes: { registros: F.registros, calculo: F.calculo }, intereses: F.intereses, inv: F.inversores || null, viva: { fis: u.fisHoja, enc: u.enc, cierres: u.cierres }, calc, T: E.T };
+fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, "historia.json"), JSON.stringify(cab).slice(0, -1) + ',\n"S":[\n' + E.S.map(s => JSON.stringify(s)).join(",\n") + "\n]}\n");
+const cfg = J(path.join(__dirname, "../config.json")); const seg = s => s.replace(/<\/script/gi, "<\\/script"); const usa = { moneda_por_caja: cfg.moneda_por_caja, cotizaciones: cfg.cotizaciones, detalles_que_son_volumen: cfg.detalles_que_son_volumen, excluir_clientes_de_volumen: cfg.excluir_clientes_de_volumen, rango_cotizacion_ars: cfg.rango_cotizacion_ars, tablero_v2: { umbrales: cfg.tablero_v2.umbrales }, tablero_vivo: cfg.tablero_vivo };
+const app = aqui("app.js").replace("/*__VIVO__*/", () => aqui("vivo.js")).replace("/*__PDF__*/", () => aqui("pdf.js")); const motor = ["motor.js", "calculo.js", "semana.js", "analisis.js", "alertas.js"].map(aqui).join("\n");
+fs.writeFileSync(path.join(out, "tablero.html"), aqui("plantilla.html").replace("/*__CFG__*/", () => "window.TABLERO_CFG=" + JSON.stringify(usa).replace(/</g, "\\u003c")).replace("/*__MOTOR__*/", () => seg(motor)).replace("/*__APP__*/", () => seg(app)));
+for (const f of ["tablero.html", "historia.json"]) console.log(f, (fs.statSync(path.join(out, f)).size / 1e6).toFixed(2), "MB");

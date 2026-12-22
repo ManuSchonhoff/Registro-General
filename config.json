@@ -13,7 +13,7 @@
     "gbp_en_usd": 1.33
   },
   "moneda_por_caja": {
-    "USD": "USD", "CAMBIO": "USD", "CARA CHICA": "USD", "MALOS": "USD", "USD BSAS": "USD",
+    "USD": "USD", "CAMBIO": "USD", "CARA CHICA": "USD", "MALOS": "USD", "DETONADOS": "USD", "USD BSAS": "USD",
     "LLC": "USD Exterior", "GRABIFI": "USD Exterior", "GRABRFY MANUEL": "USD Exterior", "GRABIFY": "USD Exterior",
     "GRABIFY JOSE": "USD Exterior", "WISE US": "USD Exterior", "PAYONEER": "USD Exterior", "PAYPAL RUSO": "USD Exterior",
     "CITY BANK": "USD Exterior", "USD EXT": "USD Exterior",
@@ -50,5 +50,20 @@
       {"tipo": "Garantías y dividendos", "detalle": ["Garantias", "Dividendos"]},
       {"tipo": "Inversores", "inversores": true},
       {"tipo": "Clientes y cuentas corrientes", "resto": true}]
+  },
+  "tablero_vivo": {
+    "_nota": "Tablero en vivo (tablero_vivo/). grupos_dueno replica cómo suma cada caja la planilla Calculo Semanal; eur_dueno es el valor del euro que usa ahí. refresco_seg: cada cuánto relee la semana en curso. Umbrales en fracción (0.25 = 25%).",
+    "refresco_seg": 45,
+    "eur_dueno": 1.25,
+    "cajas_extra": {"BSAS": "USD", "GRABIFY BORRAR": "USD Exterior"},
+    "columnas_egresos": ["GASTOS", "COMISIONES", "INVERSION", "INTERESES", "DIVIDENDOS", "ALQUILERES", "FIJOS"],
+    "grupos_dueno": {
+      "USD": ["CARA CHICA", "CAMBIO", "MALOS", "DETONADOS", "USD", "USDT", "TRX", "GRABRFY MANUEL", "LLC", "PAYPAL RUSO", "GRABIFY",
+        "GRABIFY BORRAR", "GRABIFY JOSE", "CITY BANK", "GRABIFI", "WISE US", "PAYONEER", "ALMAFUERTE", "POLIGONO 20+13", "POLIGONO",
+        "GASTOS", "COMISIONES", "INVERSION", "INTERESES", "DIVIDENDOS", "ALQUILERES", "FIJOS"],
+      "ARS": ["PESOS", "CHEQUES", "USD BSAS", "BSAS", "DEUDA USD", "DEUDA PESOS", "DEUDAS", "TRANSFER", "RECAUDACION BX"],
+      "EUR": ["EUROS", "WISE"]
+    },
+    "umbrales": {"deudor_pct_propio": 0.25, "pesos_pct_propio": 0.3, "cotizacion_desvio": 0.03, "perdida_pct": 0.009, "perdida_min_usd": 40}
   }
 }
