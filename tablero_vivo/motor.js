@@ -5,7 +5,7 @@
 const J = root.TABLERO_CFG || (typeof require !== "undefined" ? require("../config.json") : null);   // en la página lo inyecta armar.py
 const V = J.tablero_vivo, COT = J.cotizaciones;
 const CFG = { moneda: {}, volumenDetalle: J.detalles_que_son_volumen, excluir: J.excluir_clientes_de_volumen, rangoArs: J.rango_cotizacion_ars,
-  eur: V.eur_dueno, brl: COT.brl_por_usd, gbp: COT.gbp_en_usd, pyg: V.columnas_egresos, umbrales: V.umbrales, conc: J.tablero_v2.umbrales, refresco: V.refresco_seg };
+  eur: V.eur_dueno, brl: COT.brl_por_usd, gbp: COT.gbp_en_usd, pyg: V.columnas_egresos, umbrales: V.umbrales, conc: J.tablero_v2.umbrales, refresco: V.refresco_seg, sinValor: V.cajas_sin_valor || [] };
 for (const t of [J.moneda_por_caja, V.cajas_extra]) for (const k in t) CFG.moneda[k] = t[k] === "USD Exterior" ? "EXT" : t[k];
 /* Cómo agrupa las cajas el dueño en "Calculo Semanal" */
 const GRUPO = {}; for (const g in V.grupos_dueno) for (const k of V.grupos_dueno[g]) GRUPO[k] = g;

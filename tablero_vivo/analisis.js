@@ -54,7 +54,7 @@ const catGasto = c => { const n = norm(c); for (const [k, re] of CAT_GASTO) if (
 function valMercado(k, x, p) {
   const m = mon(k);
   if (PYG.has(k)) return x;
-  if (k === "TRX" || k === "ALMAFUERTE" || k === "POLIGONO" || k === "POLIGONO 20+13") return x;
+  if (!m && GRUPO[k] === "USD") return x;   // TRX, Polígono, Cañitas: valen lo cargado
   if (m === "USD" || m === "EXT") return x;
   if (m === "ARS" || k === "DEUDA PESOS") return x / p.ars; if (m === "USDT") return x * p.usdt; if (m === "EUR") return x * p.eur;
   if (m === "BRL") return x / CFG.brl; if (m === "GBP") return x * CFG.gbp; return 0;

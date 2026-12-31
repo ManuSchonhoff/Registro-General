@@ -32,7 +32,9 @@ los intereses iniciales van en `datos/fuentes_tablero.json` (no se versiona).
 - **Caja propia** = fila 5 + fila 6 de la hoja + imputaciones de lo finalizado (operaciones y pendientes de arriba con Fin).
   En una hoja cerrada cuenta toda fila imputada. **Física** = propia + pendientes abiertos; tiene que dar igual a la fila 4.
 - **Neto** como en Calculo Semanal: dólares y USDT 1 a 1, pesos a la cotización del dueño, euros a `eur_dueno`, más la deuda y
-  el USDT cargados a mano. **Ganancia neta** = neto menos el de la semana anterior. La semana en curso se estima con la
+  el USDT cargados a mano. USD BsAs va 1 a 1 (Calculo Semanal lo deja afuera o lo divide por la cotización). Polígono y
+  Cañitas (propiedad recibida en pago) valen lo cargado. Las garantías de `cajas_sin_valor` (Millamapu,
+  Charcas, Promar) no cuentan. Una caja nueva que no esté en `config.json` dispara una alerta. **Ganancia neta** = neto menos el de la semana anterior. La semana en curso se estima con la
   última cotización cargada.
 - **Renglones**: cada imputación se valúa al precio medio del día; la diferencia contra la cotización del dueño va en
   "Efecto del dólar" y "Valuar el USDT a la par". La suma da la ganancia neta. Lo que no sale de las operaciones queda en

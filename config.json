@@ -52,18 +52,19 @@
       {"tipo": "Clientes y cuentas corrientes", "resto": true}]
   },
   "tablero_vivo": {
-    "_nota": "Tablero en vivo (tablero_vivo/). grupos_dueno replica cómo suma cada caja la planilla Calculo Semanal; eur_dueno es el valor del euro que usa ahí. refresco_seg: cada cuánto relee la semana en curso. Umbrales en fracción (0.25 = 25%).",
+    "_nota": "Tablero en vivo (tablero_vivo/). grupos_dueno replica cómo suma cada caja la planilla Calculo Semanal, salvo USD BsAs, que ahí se divide por la cotización y acá vale 1 a 1. CAÑITAS es una propiedad de los socios y vale 1 a 1. cajas_sin_valor: garantías que no cuentan como capital; una caja que no esté en ninguna lista dispara una alerta; eur_dueno es el valor del euro que usa ahí. refresco_seg: cada cuánto relee la semana en curso. Umbrales en fracción (0.25 = 25%).",
     "refresco_seg": 45,
     "eur_dueno": 1.25,
     "cajas_extra": {"BSAS": "USD", "GRABIFY BORRAR": "USD Exterior"},
     "columnas_egresos": ["GASTOS", "COMISIONES", "INVERSION", "INTERESES", "DIVIDENDOS", "ALQUILERES", "FIJOS"],
     "grupos_dueno": {
       "USD": ["CARA CHICA", "CAMBIO", "MALOS", "DETONADOS", "USD", "USDT", "TRX", "GRABRFY MANUEL", "LLC", "PAYPAL RUSO", "GRABIFY",
-        "GRABIFY BORRAR", "GRABIFY JOSE", "CITY BANK", "GRABIFI", "WISE US", "PAYONEER", "ALMAFUERTE", "POLIGONO 20+13", "POLIGONO",
+        "GRABIFY BORRAR", "GRABIFY JOSE", "CITY BANK", "GRABIFI", "WISE US", "PAYONEER", "USD BSAS", "BSAS", "ALMAFUERTE", "POLIGONO 20+13", "POLIGONO", "CAÑITAS",
         "GASTOS", "COMISIONES", "INVERSION", "INTERESES", "DIVIDENDOS", "ALQUILERES", "FIJOS"],
-      "ARS": ["PESOS", "CHEQUES", "USD BSAS", "BSAS", "DEUDA USD", "DEUDA PESOS", "DEUDAS", "TRANSFER", "RECAUDACION BX"],
+      "ARS": ["PESOS", "CHEQUES", "DEUDA USD", "DEUDA PESOS", "DEUDAS", "TRANSFER", "RECAUDACION BX"],
       "EUR": ["EUROS", "WISE"]
     },
+    "cajas_sin_valor": ["MILLAMAPU", "CHARCAS", "PROMAR", "JEEP", "GOL TREND"],
     "umbrales": {"deudor_pct_propio": 0.25, "pesos_pct_propio": 0.3, "cotizacion_desvio": 0.03, "perdida_pct": 0.009, "perdida_min_usd": 40}
   }
 }
